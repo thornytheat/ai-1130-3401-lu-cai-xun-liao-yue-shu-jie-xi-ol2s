@@ -1,0 +1,21 @@
+{
+  "query": "6063-T5 square 2.5m",
+  "min_mm": 2500,
+  "shape": "square",
+  "mill_stock": [
+    {
+      "sku": "SQ-07",
+      "grade": "6063",
+      "temper": "T5",
+      "shape": "square",
+      "mm": 3000
+    },
+    {
+      "sku": "SQ-08",
+      "grade": "6063",
+      "temper": "T6",
+      "shape": "square",
+      "mm": 3200
+    }
+  ]
+}
