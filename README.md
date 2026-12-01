@@ -2,7 +2,7 @@
 
 # 铝材询料约束解析
 
-挤压厂接单员用它处理含牌号和调质的铝型材询价短句，取得可交给报价员的备料约束单。区分牌号与调质，统一长度并保留疑义，目录匹配后给出报价或转技术复核的动作。
+挤压厂接单员用它处理含牌号和调质的铝型材询价短句，取得可交给报价员的备料约束单。区分牌号与调质，统一长度并保留疑义，现货与在途批次一并核查后给出带推荐料号和承诺交期的报价、等待、外采或转技术复核的动作。在途批次最晚到货日赶不上交期不做交货承诺；现货保留到当日中午，客户可愿等更省料的在途批次到下午截单；已报价批次重跑不换料号，供应商撤回到货确认则原报价作废。
 
 ## 启动与演示
 
@@ -10,7 +10,9 @@
 docker compose up -d --build --wait
 docker compose exec -T app python -m alloy_query.cli qualify-inquiry --summary
 docker compose exec -T app python -m alloy_query.cli qualify-inquiry --case exception --summary
+docker compose exec -T app python -m alloy_query.cli qualify-inquiry --case inbound --summary
 docker compose exec -T app python -m alloy_query.cli inspect phrase_spans
+docker compose exec -T app python -m alloy_query.cli inspect arrival_ledger
 docker compose exec -T app pytest -q
 ```
 

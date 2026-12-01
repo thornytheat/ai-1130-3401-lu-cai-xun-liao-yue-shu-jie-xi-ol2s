@@ -4,6 +4,7 @@ from .phrase_spans import service as phrase_spans
 from .temper_alias import service as temper_alias
 from .length_units import service as length_units
 from .mill_lookup import service as mill_lookup
+from .arrival_ledger import service as arrival_ledger
 from .quote_intake import service as quote_intake
 from .documents import read_scenario
 from .receipt import seal
@@ -13,9 +14,12 @@ STAGES = {
     "temper_alias": temper_alias,
     "length_units": length_units,
     "mill_lookup": mill_lookup,
+    "arrival_ledger": arrival_ledger,
     "quote_intake": quote_intake,
 }
-CASE_FIELDS = set(["mill_stock", "min_mm", "query", "shape"])
+CASE_FIELDS = set(
+    ["mill_stock", "min_mm", "query", "shape", "inbound", "delivery", "quoted"]
+)
 
 
 class WorkflowError(ValueError):

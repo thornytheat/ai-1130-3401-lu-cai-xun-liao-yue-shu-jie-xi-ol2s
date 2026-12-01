@@ -37,6 +37,7 @@ def business_action(before, after):
             "quote": "prepare-cut-list",
             "source": "request-external-stock",
             "clarify": "confirm-specification",
+            "wait": "await-arrival-confirmation",
         }[after["decision"]],
         "desk": current["desk"],
         "undo_pick": release,

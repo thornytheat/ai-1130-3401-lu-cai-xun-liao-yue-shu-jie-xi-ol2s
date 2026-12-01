@@ -17,5 +17,29 @@
       "shape": "square",
       "mm": 3200
     }
-  ]
+  ],
+  "inbound": [
+    {
+      "sku": "SQ-12",
+      "grade": "6063",
+      "temper": "T6",
+      "shape": "square",
+      "mm": 4200,
+      "latest_arrival": 462,
+      "events": [
+        {
+          "seq": 1,
+          "state": "confirmed"
+        }
+      ]
+    }
+  ],
+  "delivery": {
+    "day": 455,
+    "now": 600,
+    "hold_until": 720,
+    "wait_until": 960,
+    "due": 460
+  },
+  "quoted": []
 }

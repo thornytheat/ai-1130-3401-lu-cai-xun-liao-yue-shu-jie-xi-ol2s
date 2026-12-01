@@ -23,6 +23,11 @@ def exception_case():
     return deepcopy(read_scenario("exception"))
 
 
+@pytest.fixture
+def inbound_case():
+    return deepcopy(read_scenario("inbound"))
+
+
 def value_at(document, path):
     for component in path.split("."):
         position = int(component) if isinstance(document, list) else component

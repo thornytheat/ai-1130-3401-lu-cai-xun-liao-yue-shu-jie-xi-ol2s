@@ -31,7 +31,7 @@ def health():
 
 
 @app.get("/api/scenarios/{name}")
-def scenario(name: Literal["regular", "exception"]):
+def scenario(name: Literal["regular", "exception", "inbound"]):
     return {"case": name, "values": read_scenario(name)}
 
 
@@ -41,7 +41,7 @@ async def unavailable_sample(_, error):
 
 
 @app.get("/api/demo/{name}")
-def demo(name: Literal["regular", "exception"]):
+def demo(name: Literal["regular", "exception", "inbound"]):
     return run(read_scenario(name), summary=True)
 
 

@@ -39,14 +39,95 @@ def test_regular_case_yields_the_expected_business_decision(client):
     assert response.status_code == 200
     result = response.json()
     assert result["completed"] is True
-    assert result["stage_count"] == 5
+    assert result["stage_count"] == 6
     for field, expected in {
         "decision": "quote",
         "handoff.sku": "SQ-07",
         "trim_mm": 500,
         "handoff.desk": "quote-desk",
+        "handoff.deliver_day": 455,
+        "handoff.source": "stock",
     }.items():
         assert value_at(result["result"], field) == expected
+
+
+def test_inbound_case_quotes_confirmed_batch_with_promised_day(client, inbound_case):
+    response = client.post("/api/run", json=inbound_case)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["completed"] is True
+    for field, expected in {
+        "decision": "quote",
+        "handoff.sku": "SQ-21",
+        "trim_mm": 50,
+        "handoff.deliver_day": 458,
+        "handoff.source": "inbound",
+    }.items():
+        assert value_at(result["result"], field) == expected
+    ledger = next(
+        entry for entry in result["stages"] if entry["stage"] == "arrival_ledger"
+    )
+    assert ledger["data"]["inbound_matches"][0]["sku"] == "SQ-21"
+
+
+def test_rerun_keeps_the_quoted_sku(client, inbound_case):
+    first = client.post("/api/run", json=inbound_case).json()
+    assert first["result"]["handoff"]["sku"] == "SQ-21"
+    rerun = deepcopy(inbound_case)
+    rerun["quoted"] = [
+        {"sku": "SQ-21", "cut_mm": 2500, "deliver_day": 458, "source": "inbound"}
+    ]
+    rerun["mill_stock"].append(
+        {
+            "sku": "SQ-31",
+            "grade": "6063",
+            "temper": "T5",
+            "shape": "square",
+            "mm": 2510,
+        }
+    )
+    second = client.post("/api/run", json=rerun).json()
+    assert second["result"]["decision"] == "quote"
+    assert second["result"]["reason"] == "prior-quote-honored"
+    assert second["result"]["handoff"]["sku"] == "SQ-21"
+    assert second["result"]["handoff"]["deliver_day"] == 458
+
+
+def test_withdrawal_voids_prior_quote_and_stale_confirmation_cannot_revive(
+    client, inbound_case
+):
+    rerun = deepcopy(inbound_case)
+    rerun["quoted"] = [
+        {"sku": "SQ-21", "cut_mm": 2500, "deliver_day": 458, "source": "inbound"}
+    ]
+    rerun["inbound"][0]["events"] = [
+        {"seq": 6, "state": "withdrawn"},
+        {"seq": 2, "state": "confirmed"},
+    ]
+    result = client.post("/api/run", json=rerun).json()
+    assert result["result"]["handoff"]["sku"] == "SQ-07"
+    assert result["result"]["voided"] == [
+        {"sku": "SQ-21", "reason": "confirmation-withdrawn"}
+    ]
+    ledger = next(
+        entry for entry in result["stages"] if entry["stage"] == "arrival_ledger"
+    )
+    assert ledger["data"]["inbound_screened"] == [
+        {"sku": "SQ-21", "reason": "confirmation-withdrawn"}
+    ]
+    assert ledger["observations"]["stale_confirmations_ignored"] == 1
+
+
+def test_unconfirmed_better_batch_waits_until_cutoff(client, inbound_case):
+    inbound_case["inbound"][0]["events"] = []
+    result = client.post("/api/run", json=inbound_case).json()
+    assert result["result"]["decision"] == "wait"
+    assert result["result"]["handoff"]["sku"] == "SQ-21"
+    assert result["result"]["handoff"]["wait_until"] == 960
+    inbound_case["delivery"]["now"] = 960
+    late = client.post("/api/run", json=inbound_case).json()
+    assert late["result"]["decision"] == "source"
+    assert late["result"]["reason"] == "confirmation-missed-cutoff"
 
 
 def test_exception_example_is_a_valid_document_with_a_distinct_decision(

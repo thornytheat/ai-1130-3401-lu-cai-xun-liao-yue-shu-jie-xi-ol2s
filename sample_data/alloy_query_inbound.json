@@ -1,0 +1,38 @@
+{
+  "query": "6063-T5 square 2.5m",
+  "min_mm": 2500,
+  "shape": "square",
+  "mill_stock": [
+    {
+      "sku": "SQ-07",
+      "grade": "6063",
+      "temper": "T5",
+      "shape": "square",
+      "mm": 3000
+    }
+  ],
+  "inbound": [
+    {
+      "sku": "SQ-21",
+      "grade": "6063",
+      "temper": "T5",
+      "shape": "square",
+      "mm": 2550,
+      "latest_arrival": 458,
+      "events": [
+        {
+          "seq": 2,
+          "state": "confirmed"
+        }
+      ]
+    }
+  ],
+  "delivery": {
+    "day": 455,
+    "now": 600,
+    "hold_until": 720,
+    "wait_until": 960,
+    "due": 460
+  },
+  "quoted": []
+}
